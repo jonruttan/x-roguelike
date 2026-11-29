@@ -343,4 +343,4 @@ each frame that layer, what stands on it, the light and the text.
 (write (list (game-paragraphs strip-g) (draw-top strip-g) (paint-top-lines strip-g (draw-top strip-g))))
 ```
 ---
-    (("a) a pick (str 12)") ("A drip toad: toads breed in any wet working, and this one has" "grown fat in the dark.")) "a) a pick (str 12)  A drip toad: toads breed in any wet working, and this one has grown fat in the dark." ("a) a pick (str 12)" "A drip toad: toads breed in any wet working, and" "this one has grown fat in the dark."))
+    ((("a) a pick (str 12)") ("A drip toad: toads breed in any wet working, and this one has" "grown fat in the dark.")) "a) a pick (str 12)  A drip toad: toads breed in any wet working, and this one has grown fat in the dark." ("a) a pick (str 12)" "A drip toad: toads breed in any wet working, and" "this one has grown fat in the dark."))
