@@ -50,7 +50,9 @@
 ; EACH) each, as they are asked for, 37 the same of the forms the level
 ; in hand is made by.  Neither is saved: each is found again.  38 the
 ; keys of this turn's messages told (state-tell!), newest first, for a
-; front end to hear; not saved.
+; front end to hear; not saved.  39 the messages of this turn that
+; carry on the one said before them (state-say-on!), so a front end may
+; lay the two as one; not saved.
 ; Every slot here is read through the object doors, not the class: a
 ; class send costs some two hundred objects, and a turn reads thousands.
 (def %st-ref (fn (_ v k) (obj-ref v (int+ k 1))))
@@ -472,7 +474,7 @@
 
 (def game-new
   (fn (_ set seed rows cols)
-    (def g (Vector make 39 ()))
+    (def g (Vector make 40 ()))
     (def rng (Random sw seed))
     (%st-put! g 0 rng)
     (%st-put! g 1 set)
@@ -508,8 +510,31 @@
   (fn (_ g text)
     (%st-put! g 8 (pair text (%st-get g 8)))
     (%st-put! g 15 (List take 100 (pair text (%st-get g 15))))))
-; A turn begins with no messages, no keys told and no blows.
-(def state-clear-messages! (fn (_ g) (do (%st-put! g 8 ()) (%st-put! g 35 ()) (%st-put! g 38 ()))))
+; TEXT said as state-say! says it, carrying on the message said before
+; it: a later line of a text written a line a row.
+(def state-say-on!
+  (fn (_ g text)
+    (state-say! g text)
+    (%st-put! g 39 (pair text (%st-get g 39)))))
+; The messages shown, each with those that carry on it: ((TEXT ...) ...).
+; A message is itself by same?, so two of one wording stay two.
+(def game-paragraphs
+  (fn (_ g)
+    (def on (%st-get g 39))
+    (List reverse
+      (List fold
+        (fn (_ acc m)
+          (if (if (null? acc) #f (List any? (fn (_ o) (same? o m)) on))
+            (pair (List append (first acc) (list m)) (rest acc))
+            (pair (list m) acc)))
+        () (game-messages g)))))
+; A turn begins with no messages, no keys told and no blows.  What
+; carries on is kept while a question is asked: --More-- holds the rest
+; of the turn's messages, shown by the keys that answer it.
+(def state-clear-messages!
+  (fn (_ g)
+    (%st-put! g 8 ()) (%st-put! g 35 ()) (%st-put! g 38 ())
+    (when (null? (%st-get g 10)) (%st-put! g 39 ()))))
 (def game-blows (fn (_ g) (%st-get g 35)))
 (def game-said (fn (_ g) (%st-get g 38)))
 ; A blow struck this turn, for a front end to show: from FR FC at TR TC,
@@ -732,7 +757,7 @@
   creature-trait? creature-condition creature-condition! creature-tick! creature-conditions creature-whole creature-whole!
   item-make item-form item-class item-name item-prop item-prop1 item-count item-count! item-charges
   item-charges! item-enchant item-enchant! item-letter item-letter! item-r item-c item-at! item-class? item-class-in?
-  state-say! state-clear-messages! game-blows game-said state-blow! state-clear-log! state-fill state-text state-tell!
+  state-say! state-say-on! game-paragraphs state-clear-messages! game-blows game-said state-blow! state-clear-log! state-fill state-text state-tell!
   state-roll state-chance? state-dir state-dirs state-dist state-adjacent? state-in-sight? game-daylight? game-sky? game-night? game-hour game-weather game-weather-prop game-temperature state-covers? state-sign
   state-creature-at state-creature-named state-items-at state-player-at? state-free?
   state-remove-creature! state-remove-floor! state-remove-pack!
