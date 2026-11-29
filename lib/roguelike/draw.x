@@ -29,7 +29,7 @@
   map-rows map-cols map-tile map-seen? map-visible? map-down map-up map-row-glyphs! map-visible-next map-visible-run
   map-terrain map-kinds map-look map-look-run map-roofed? tile-down tile-up)
 (import roguelike/state
-  game-set game-depth game-map game-player game-creatures game-floor game-pack game-messages game-ask
+  game-set game-depth game-map game-player game-creatures game-floor game-pack game-paragraphs game-ask
   game-over game-epitaph game-turn game-traps game-param1 game-screens? game-screen
   player-r player-c player-hp player-hpmax player-str player-strmax player-level player-exp player-gold
   player-food player-lamp player-doused? player-condition item-r item-c item-class? item-class creature-r creature-c creature-glyph
@@ -303,15 +303,18 @@
       "  " (Str8 join "  " (List filter (fn (_ s) (not (str=? s "")))
                              (List append (List map %dr-gauge-text (draw-gauges g)) (list (%dr-conditions g))))))))
 
+; The messages shown, run on: two blanks between messages, one between
+; a message and what carries on it.
+(def %dr-said (fn (_ g) (Str8 join "  " (List map (fn (_ para) (Str8 join " " para)) (game-paragraphs g)))))
 (def %dr-top
   (fn (_ g)
     (def q (game-ask g))
     (match
-      ((if (null? q) #f (eq? (first q) (lit more))) (Str8 append (Str8 join "  " (game-messages g)) "  --More--"))
+      ((if (null? q) #f (eq? (first q) (lit more))) (Str8 append (%dr-said g) "  --More--"))
       ((not (null? q)) (if (eq? (first q) (lit look)) (Str8 append (List ref 1 q) "  --Enter--") (List ref 1 q)))
       ((not (null? (game-over g)))
-        (Str8 append (Str8 join "  " (game-messages g)) "  --any key--"))
-      (#t (Str8 join "  " (game-messages g))))))
+        (Str8 append (%dr-said g) "  --any key--"))
+      (#t (%dr-said g)))))
 
 ; LINES laid from row R down, on a block as wide as the widest of them
 ; and a blank either side, so a level in view whole does not show

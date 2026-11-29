@@ -52,7 +52,7 @@
   game-messages game-messages! game-log game-band game-band-from band-to band-prop1 game-forms
   player-r player-c player-at! player-hp player-hp! player-hpmax player-level player-food player-food! player-lamp player-lamp!
   player-doused? player-doused! player-condition player-tick! player-armour player-rings player-gold
-  game-daylight? game-sky? game-night? game-hour game-weather game-weather-prop game-temperature state-in-sight? state-say! state-tell! state-text state-clear-messages! state-clear-log! state-roll state-chance? state-dir state-dirs
+  game-daylight? game-sky? game-night? game-hour game-weather game-weather-prop game-temperature state-in-sight? state-say! state-say-on! state-tell! state-text state-clear-messages! state-clear-log! state-roll state-chance? state-dir state-dirs
   state-creature-at state-creature-named state-items-at state-free? state-ring? state-ring-bonus item-class? item-class-in? item-class
   item-name item-letter creature-name creature-r creature-c creature-trait? creature-prop creature-kind state-a-kind
   creature-state creature-hp creature-whole creature-conditions player-conditions state-dist state-adjacent?)
@@ -101,7 +101,8 @@
     (%gm-tales! g)))
 
 ; The (tale "LINE" ...) of each kind come into view for the first time
-; this game, a line a message: what it is, and what has changed it.
+; this game, a line a message, each after the first carrying on the one
+; before: what it is, and what has changed it.
 (def %gm-tales!
   (fn (_ g)
     (List for-each
@@ -110,7 +111,8 @@
           (unless (List any? (fn (_ n) (str=? n (creature-name cr))) (game-told g))
             ((fn (_ lines)
                (unless (null? lines)
-                 (do (List for-each (fn (_ line) (state-say! g line)) lines)
+                 (do (state-say! g (first lines))
+                     (List for-each (fn (_ line) (state-say-on! g line)) (rest lines))
                      (game-told! g (pair (creature-name cr) (game-told g))))))
              (creature-prop cr (lit tale) ())))))
       (game-creatures g))))
