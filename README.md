@@ -211,7 +211,12 @@ its item's `(price N)`, or its class's in the world's `(worth (CLASS
 N) ...)`, in gold, and the shop asks and pays its `(rate SELL BUY)`
 percent of that, 100 and 50 unless given; a thing worth nothing, worn
 or in hand is not bought.  `town`'s inn, bakehouse, smithy, tannery
-and chandler's keep shops, and the Guild's shop sells dear.  A shop's
+and chandler's keep shops, and the Guild's shop sells dear.  A shop
+keeps its `(hours OPEN CLOSE)` on the clock of a world with a day,
+else the set's, open from OPEN to before CLOSE and through midnight
+when CLOSE is the earlier; out of them its keeper says its `(shut
+"TEXT")`, or that they have shut up shop, and puts up no counter.  The
+town's shops keep seven to seven, and the inn six to eleven.  A shop's
 keeper stands at the back of it with a counter beside them, toward the
 door, and a step at the counter is a word with them as a step at the
 keeper is.  A screen's `(folk NAME LINE ...)` is one of its people out

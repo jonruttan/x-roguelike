@@ -69,7 +69,10 @@
 ; shop at its keeper's counter, at its (rate SELL BUY) percent of what
 ; a thing is worth, 100 and 50 unless given (shops.x): the Guild's shop
 ; sells dear and pays poorly.  A shop's keeper stands at the back of it,
-; behind a counter: a step at the counter is a word with them.
+; behind a counter: a step at the counter is a word with them.  A shop
+; keeps its (hours OPEN CLOSE) on the world's clock, the town's unless it
+; has its own, and out of them its keeper says its (shut "TEXT") or that
+; they have shut up shop.
 ; A district's (folk NAME LINE ...) is one of its people out of doors,
 ; walked into for a LINE; one whose creature strolls wanders the streets.
 ;
@@ -88,6 +91,9 @@
 
 ; How far, in steps, one who strolls goes to shelter or to come out.
 (shelter-reach 40)
+
+; The hours a shop of the town keeps unless it has its own.
+(hours 7 19)
 
 (cell "," floor open)
 (cell "%" wall open)
@@ -116,6 +122,7 @@
           "%%%%%%=%%%%%%")
     (enter "The inn: carriers' talk, and stables for the packhorse trains.")
     (sells (food "cheese") (food "bread")) (buys food)
+    (hours 6 23) (shut "The inn is barred for the night, until {hour}.")
     (keeper "innkeeper" "Carriers still come over the pass, fewer each month." "The yard takes a packhorse train, when there is one."))
   (building "the pump-house" (size 8 9)
     (enter "The pump-house, the Guild's: the pump's rods come up through it.")))
