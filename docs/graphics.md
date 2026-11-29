@@ -37,7 +37,8 @@ screen's pixel, the art's scale: a line holds 52 letters.
   view, walls lighter than the ground; the ways down and up, doors,
   and in teal the ground beside what is not yet seen, still to
   explore, so a chart with no teal has nothing left; the creatures in
-  view in red and the player blinking white.  It steps aside while a
+  view in red and the player blinking white.  What is not yet seen is
+  a thin veil, so the level shows through it.  It steps aside while a
   creature stands under it.
 - **Off the screen**: a creature in view whose cell is off the screen
   (at a close zoom the player sees further than the screen shows) has
@@ -272,7 +273,9 @@ makes it waver by P percent, as a flame does.  A light the front-end
 makes may end in a tint, how hard it takes the cells toward its
 colour in percent.
 
-- The level is drawn, then darkened; each light lifts the dark round
+- The level is drawn, then darkened: a cell in view that no light
+  reaches loses `(dark N)` of its colour, out of 256, 72 where the art
+  says none; Delve says 128.  Each light lifts the dark round
   it, falling off to nothing at N cells, and tints it its colour.  A
   light reaches only the cells it can see.
 - A flicker moves the light's reach and strength together, by a few
@@ -283,7 +286,8 @@ colour in percent.
   here and there.  The Galleries' own lamps are long out (the band's
   word on arrival), so no torch burns in a bracket there.  Deeper, the
   light is the stone's water: "light from the rock".
-- What the player carries: the lantern while the lamp burns.  A ring
+- What the player carries: the light of its own picture while the
+  lamp burns, a lantern where the picture gives none.  A ring
   of light lays a cold blue over it, out as far as the ring
   reaches, and with the lamp out is the only light.
 - A ring worn casts an odd light of its own, two cells round the

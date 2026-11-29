@@ -850,11 +850,12 @@
 ; The whole level, small, in the level's bottom right corner: a cell
 ; %pt-chart-cell pixels square in a rim a pixel wide, each cell in the
 ; ink of what is known of it (frame-chart's codes), the creatures shown
-; red, the player blinking white.
+; red, the player blinking white.  A cell not yet seen is a thin veil,
+; so the level under the chart shows through where nothing is charted.
 (def %pt-chart-cell 2)
 (def %pt-chart-gap 6)
 (def %pt-chart-inks
-  (Vector of (list 10 9 8 200) (list 70 62 52 235) (list 112 102 86 245) (list 130 118 100 245)
+  (Vector of (list 10 9 8 80) (list 70 62 52 235) (list 112 102 86 245) (list 130 118 100 245)
              (list 196 182 156 255) (list 255 224 110 255) (list 170 196 255 255) (list 168 112 64 255)
              (list 96 200 176 255)))
 (def %pt-chart-rim (list 92 80 64 255))
