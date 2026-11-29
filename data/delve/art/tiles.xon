@@ -21,9 +21,14 @@
 
 (size 16 16)
 
+; The mine is dark: a cell in view that no light reaches keeps half its
+; colour, so the lamp is what is seen by.
+(dark 128)
+
 (colour "." 0 0 0 0)
 (colour "k" 33 25 22)
 ; rock: sandstone beds, shale, a coal seam
+(colour "v" 52 41 36)
 (colour "d" 74 58 51)
 (colour "r" 113 93 79)
 (colour "R" 146 124 103)
@@ -91,22 +96,22 @@
 
 ; The top: the rock seen from above.
 (tile wall (part top) (rows
-  "dndddnddddndddnd"
-  "ddddrdddnddddddd"
-  "ndddddddddddrddn"
-  "dddnddddrddddddd"
-  "ddddddndddddnddd"
-  "drdddddddddddddr"
-  "dddddnddddrddddd"
-  "nddddddddddddndd"
-  "ddddrddndddddddd"
-  "dddddddddddrdddd"
-  "dnddddrddddddddn"
-  "dddddddddndddddd"
-  "ddrdddddddddrddd"
-  "ddddddnddddddddd"
-  "ndddddddddddddnd"
-  "dddrddddnddddddd"))
+  "vnvvvnvvvvnvvvnv"
+  "vvvvdvvvnvvvvvvv"
+  "nvvvvvvvvvvvdvvn"
+  "vvvnvvvvdvvvvvvv"
+  "vvvvvvnvvvvvnvvv"
+  "vdvvvvvvvvvvvvvd"
+  "vvvvvnvvvvdvvvvv"
+  "nvvvvvvvvvvvvnvv"
+  "vvvvdvvnvvvvvvvv"
+  "vvvvvvvvvvvdvvvv"
+  "vnvvvvdvvvvvvvvn"
+  "vvvvvvvvvnvvvvvv"
+  "vvdvvvvvvvvvdvvv"
+  "vvvvvvnvvvvvvvvv"
+  "nvvvvvvvvvvvvvnv"
+  "vvvdvvvvnvvvvvvv"))
 
 (tile wall (part n) (rows
   "hRhhRhhhRhhRhhhR"
@@ -870,12 +875,12 @@
   "................"
   "................"
   "................"
-  "................"
-  "....kXQQQQQk...."
-  "..kkQqQQQQqqk..."
-  "kPQqLqqqqqqqqkk."
-  ".kkkqkkkkkqkkXXk"
-  "................")
+  "....kk.kkkk....."
+  "...kXQkQQQQkk..."
+  "..kLQQQQQQQqqk.."
+  ".kPQqqQqqqqqqkk."
+  "..kkqkkkkqkkkXk."
+  "...kk...kk..kk..")
   (frames 4 (rows
   "................"
   "................"
@@ -887,12 +892,12 @@
   "................"
   "................"
   "................"
-  "................"
-  "...kXQQQQQk....."
-  ".kkQqQQQQqqk...."
-  "PQqLqqqqqqqqkk.."
-  "kkkqkkkkkqkkXXk."
-  "................")))
+  "....kk.kkkk....."
+  "...kXQkQQQQkk..."
+  "..kLQQQQQQQqqkk."
+  ".kPQqqQqqqqqqXk."
+  "..kkkqkkkqkkkk.."
+  "....kk...kk.....")))
 
 (tile "drip toad" (rows
   "................"

@@ -198,7 +198,15 @@ takes, a wall in parts by its neighbours, and the camera on the player.
              ))
 ```
 ---
-    ((20 10) (255 236 208 255) (255 238 210 255) (148 155 164 255) (0 0 0 255) (117 105 108 89))
+    ((20 10) (255 243 226 255) (252 240 223 255) (145 156 173 255) (0 0 0 255) (117 105 108 89))
+
+### the dark is the art's: a set's (dark N), 72 where it says none, and the scene's view carries it
+
+```roguelike
+(write (list (List ref 4 (frame-art '((dark 100)) ())) (List ref 4 (frame-art () ())) (List ref 6 view)))
+```
+---
+    (100 72 128)
 
 ### a light's TINT takes its cells harder toward its colour: green kept, red and blue taken down
 
@@ -213,7 +221,7 @@ takes, a wall in parts by its neighbours, and the camera on the player.
 ---
     ((200 255 200) (200 255 200) (88 255 88))
 
-### the lights the player carries: the lantern; a ring worn its guise's glow round them, tinting hard; the ring of light's cold blue over the lantern, alone with the lamp out
+### the lights the player carries: the picture's own, the lamp; a ring worn its guise's glow round them, tinting hard; the ring of light's cold blue over the lamp, alone with the lamp out
 
 ```roguelike
 (import roguelike/items items-new items-guise)
@@ -238,9 +246,9 @@ takes, a wall in parts by its neighbours, and the camera on the player.
 (write ring-out)
 ```
 ---
-    ("jade" "garnet" ((255 196 118 5 10) (255 222 170 5 4)) ((255 196 118 5 10) (255 222 170 5 4) (240 10 60 2 14 220)) ((255 196 118 5 10) (255 222 170 5 4) (120 170 255 3 0) (70 150 255 2 14 220) (240 10 60 2 14 220)) ((120 170 255 3 0) (70 150 255 2 14 220) (240 10 60 2 14 220)))
+    ("jade" "garnet" ((255 196 118 5 10)) ((255 196 118 5 10) (240 10 60 2 14 220)) ((255 196 118 5 10) (120 170 255 3 0) (70 150 255 2 14 220) (240 10 60 2 14 220)) ((120 170 255 3 0) (70 150 255 2 14 220) (240 10 60 2 14 220)))
 
-### the lamp out and no ring worn: the player carries no light, the lantern nor the picture's; lit again, both
+### the lamp out and no ring worn: the player carries no light; lit again, the picture's
 
 ```roguelike
 (def dark-lamp (player-lamp p))
@@ -250,7 +258,7 @@ takes, a wall in parts by its neighbours, and the camera on the player.
 (write (list dark-out (carried)))
 ```
 ---
-    (() ((255 196 118 5 10) (255 222 170 5 4)))
+    (() ((255 196 118 5 10)))
 
 ### a set with no art: what stands on the level is its glyph
 

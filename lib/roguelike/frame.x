@@ -103,8 +103,10 @@
 ; The art of ART-FORMS for band BAND (a name, or nil): a vector by
 ; terrain code of each kind's pictures, the kind it is a sort of
 ; standing in where it has none; then the art's tiles, for names that
-; are not terrain; the band; and its glows, (glow GUISE R G B), the
-; light a ring of that guise casts worn.
+; are not terrain; the band; its glows, (glow GUISE R G B), the
+; light a ring of that guise casts worn; and its dark, (dark N), how
+; much of a cell in view the dark takes where no light reaches, out of
+; 256.
 (def frame-art
   (fn (_ art-forms band)
     (def groups (%fr-group (data-all art-forms (lit tile))))
@@ -115,8 +117,10 @@
         ((fn (_ k) (match ((not (null? k)) k) ((null? (List ref 2 t)) ()) (#t (self (named (List ref 2 t))))))
          (%fr-kind groups (List ref 1 t) band))))
     (List for-each (fn (_ t) (Vector set! (first t) (own t) kinds)) map-terrain)
-    (list kinds groups band (data-all art-forms (lit glow)))))
+    (list kinds groups band (data-all art-forms (lit glow))
+          ((fn (_ d) (if (null? d) %fr-dark (first (first d)))) (data-all art-forms (lit dark))))))
 (def frame-art-band (fn (_ a) (List ref 2 a)))
+(def %fr-art-dark (fn (_ a) (if (int< 4 (List length a)) (List ref 4 a) %fr-dark)))
 
 ; The picture for a cell at SEED of a kind's pictures PICS, part PART,
 ; or nil.
@@ -655,18 +659,19 @@
 ; colour written at RP from its light in W (%fr-shade!), SP its byte of
 ; the view, and W's cell put back to no light.
 (def %fr-settle-rows!
-  (fn (self rp w sp cols row rh cl ch)
+  (fn (self rp w sp dark cols row rh cl ch)
     (unless (int< rh row)
-      (do (%fr-settle-cells! rp w sp (int* row cols) cl ch)
-          (self rp w sp cols (int+ row 1) rh cl ch)))))
+      (do (%fr-settle-cells! rp w sp dark (int* row cols) cl ch)
+          (self rp w sp dark cols (int+ row 1) rh cl ch)))))
 (def %fr-settle-cells!
-  (fn (self rp w sp base col ch)
+  (fn (self rp w sp dark base col ch)
     (unless (int< ch col)
-      (do ((fn (_ i) (%fr-shade! rp (int* i 4) (ptr-ref sp i 1) w i) (%fr-clear! w i)) (int+ base col))
-          (self rp w sp base (int+ col 1) ch)))))
+      (do ((fn (_ i) (%fr-shade! rp (int* i 4) (ptr-ref sp i 1) w i dark) (%fr-clear! w i)) (int+ base col))
+          (self rp w sp dark base (int+ col 1) ch)))))
 
-; How much of a cell in view the dark takes where no light reaches, and
-; how much of that a cell seen before and out of view keeps, out of 256.
+; How much of a cell in view the dark takes where no light reaches,
+; unless the art says its own, (dark N), and how much of that a cell
+; seen before and out of view keeps, out of 256.
 (def %fr-dark 72)
 (def %fr-seen 200)
 ; What of red and green a cell seen before keeps, out of 256: its blue
@@ -696,13 +701,14 @@
     (def cols (List ref 3 view))
     (def rows (List ref 4 view))
     (def n (int* cols rows))
-    (unless (same? view (Vector ref 0 cache)) (%fr-unlit! cache view n))
+    (def dark (if (int< 6 (List length view)) (List ref 6 view) %fr-dark))
+    (unless (same? view (Vector ref 0 cache)) (%fr-unlit! cache view n dark))
     (def w (str->ptr (Vector ref 2 cache)))
     (def region (str-make (int* n 4)))
     (def rp (str->ptr region))
     (mem-copy rp (str->ptr (Vector ref 1 cache)) (int* n 4))
     (def box (%fr-lit! w cols rows ox oy lights tick rows -1 cols -1))
-    (%fr-settle-rows! rp w (str->ptr (List ref 5 view)) cols (List ref 0 box) (List ref 1 box) (List ref 2 box) (List ref 3 box))
+    (%fr-settle-rows! rp w (str->ptr (List ref 5 view)) dark cols (List ref 0 box) (List ref 1 box) (List ref 2 box) (List ref 3 box))
     (list cols rows region)))
 
 ; A light map's cache, [VIEW UNLIT WORK N]: the view the map with no
@@ -714,7 +720,7 @@
     ((fn (_ o) (ptr-set! w o 256 4) (ptr-set! w (int+ o 4) 256 4) (ptr-set! w (int+ o 8) 256 4) (ptr-set! w (int+ o 12) 256 4))
      (int* i 16))))
 (def %fr-unlit!
-  (fn (_ cache view n)
+  (fn (_ cache view n dark)
     (unless (int= n (Vector ref 3 cache))
       (do (def work (str-make (int* n 16)))
           ((fn (self i) (when (int< i n) (do (%fr-clear! (str->ptr work) i) (self (int+ i 1))))) 0)
@@ -723,16 +729,16 @@
     (def unlit (str-make (int* n 4)))
     (def seen (List ref 5 view))
     (def w (str->ptr (Vector ref 2 cache)))
-    ((fn (self i) (when (int< i n) (do (%fr-shade! (str->ptr unlit) (int* i 4) (char->int (str-byte-ref seen i)) w i) (self (int+ i 1))))) 0)
+    ((fn (self i) (when (int< i n) (do (%fr-shade! (str->ptr unlit) (int* i 4) (char->int (str-byte-ref seen i)) w i dark) (self (int+ i 1))))) 0)
     (Vector set! 1 unlit cache)
     (Vector set! 0 view cache)))
 
 ; Cell I's colour in the map at RP offset O from its dark and tints in
 ; the region W, V whether it is in view (2), seen before (1) or not (0).
 (def %fr-shade!
-  (fn (_ rp o v w i)
+  (fn (_ rp o v w i dark)
     (def wi (int* i 16))
-    (def m (int- 256 (int/ (int* %fr-dark (ptr-ref w wi 4)) 256)))
+    (def m (int- 256 (int/ (int* dark (ptr-ref w wi 4)) 256)))
     (def m2 (if (int= v 2) m (if (int= v 1) (int/ (int* m %fr-seen) 256) 0)))
     (def r (int/ (int* m2 (ptr-ref w (int+ wi 4) 4)) 256))
     (def g (int/ (int* m2 (ptr-ref w (int+ wi 8) 4)) 256))
@@ -761,7 +767,7 @@
     (def at (frame-place cam (player-r p) (player-c p)))
     (pair cam (pair (first parted)
       (List append (rest parted)
-        things (list (frame-view m cam))
+        things (list (List append (frame-view m cam) (list (%fr-art-dark a))))
         (frame-lights m cam ((fn (_ ops) (if (game-dark? g) (List reject %fr-player-op? ops) ops)) (List append level things)))
         (if (null? at) () (List map (fn (_ l) (List append (list (lit light) (int+ (first at) 8) (int+ (rest at) 8)) l)) (%fr-carried g a)))
         (frame-glints g cam) (frame-blows g cam) (list (frame-chart g)))))))
@@ -824,8 +830,9 @@
 ; The lights the player carries, each (R G B REACH FLICKER): with the
 ; lamp out (game-dark?), no lantern and the player's own picture's light
 ; left out, and with a ring's light (game-glow) a cold blue out as far
-; as it reaches, steady; with the lamp lit the lantern, and a ring's
-; light laid over it.  Then each ring
+; as it reaches, steady; with the lamp lit the lantern, where the art's
+; picture of the player gives no light of its own, and a ring's light
+; laid over it.  Then each ring
 ; worn casts a little light of its own just round the player, in the
 ; colour the art gives its guise (frame-art), so a ring not yet known
 ; shows only what it looks like; it tints hard, an odd light the
@@ -839,6 +846,9 @@
 (def %fr-ring-flicker 14)
 (def %fr-ring-tint 220)
 (def %fr-ring-light (list 190 150 255))
+; Whether the art A's picture of the player gives a light of its own.
+(def %fr-player-lit?
+  (fn (_ a) ((fn (_ t) (if (null? t) #f (not (null? (%fr-prop t (lit light)))))) (frame-named a (lit player) 0))))
 (def %fr-carried
   (fn (_ g a)
     (def glow (game-glow g))
@@ -847,7 +857,7 @@
     (List append
       (match ((int< 0 glow) (list (%fr-eerie glow)))
              ((game-dark? g) ())
-             (#t (pair %fr-lantern (if (int< 0 light) (list (%fr-eerie light)) ()))))
+             (#t (List append (if (%fr-player-lit? a) () (list %fr-lantern)) (if (int< 0 light) (list (%fr-eerie light)) ()))))
       (List map
         (fn (_ ring)
           ((fn (_ gl) (List append (if (null? gl) %fr-ring-light (rest gl)) (list %fr-ring-reach %fr-ring-flicker %fr-ring-tint)))
