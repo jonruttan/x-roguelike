@@ -37,7 +37,7 @@
   item-make item-name item-class? item-at! item-letter! item-r item-c
   state-tell! state-text state-roll state-free? state-items-at state-remove-pack! state-creature-named state-dist)
 (import roguelike/items items-new items-pickup! items-name)
-(import roguelike/shops shops-kept? shops-open!)
+(import roguelike/shops shops-kept? shops-shut? shops-shut! shops-open!)
 
 ; The quests of the set in force, then the chain's, which belong to the
 ; screens of the world.
@@ -202,7 +202,8 @@
 
 ; The giver CR walked into: its quest opened, pressed, met, or over, a
 ; keeper with no quest or one over saying a line, over the counter when
-; their building keeps a shop (shops.x).  A turn passes.
+; their building keeps a shop (shops.x), or the word that it is shut out
+; of its hours.  A turn passes.
 (def quests-talk!
   (fn (_ g cr)
     (def q (List find (fn (_ q) (str=? (%qs-giver q) (creature-name cr))) (%qs-quests g)))
@@ -211,6 +212,7 @@
     (def lines (%qs-lines g (creature-name cr)))
     (def shop (%qs-shop g (creature-name cr)))
     (match
+      ((if (eq? state (lit done)) (if (null? shop) #f (shops-shut? g shop)) #f) (shops-shut! g (creature-name cr) shop))
       ((if (eq? state (lit done)) (not (null? shop)) #f)
         (shops-open! g (creature-name cr) shop (if (null? lines) "" (List ref (% (game-turn g) (List length lines)) lines))))
       ((if (eq? state (lit done)) (not (null? lines)) #f)

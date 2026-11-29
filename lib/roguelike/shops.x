@@ -29,7 +29,7 @@
 (import x/core/doors int/)
 (import roguelike/data data-one)
 (import roguelike/state
-  game-player game-pack game-floor game-floor! game-ask! game-world-all game-placed? game-placed! game-level-key game-depth
+  game-player game-pack game-floor game-floor! game-ask! game-world-all game-placed? game-placed! game-level-key game-depth game-param game-hour
   player-r player-c player-gold player-gold!
   item-make item-form item-count item-charges item-at! item-class-in?
   state-tell!)
@@ -40,6 +40,31 @@
 ; Whether the building's PROPS keep a shop.
 (def shops-kept?
   (fn (_ props) (if (null? (data-one props (lit sells) ())) (not (null? (data-one props (lit buys) ()))) #t)))
+
+; The hours the shop with PROPS keeps, (OPEN CLOSE): its own (hours OPEN
+; CLOSE), else the set's, else nil, open always.
+(def %sh-hours (fn (_ g props) ((fn (_ own) (if (null? own) (game-param g (lit hours) ()) own)) (data-one props (lit hours) ()))))
+
+; Whether the shop with PROPS is shut at this hour: outside its hours,
+; open from OPEN to before CLOSE, through midnight when CLOSE is the
+; earlier.  A world with no day has no hours.
+(def shops-shut?
+  (fn (_ g props)
+    (def hours (%sh-hours g props))
+    (def h (game-hour g))
+    (match ((null? hours) #f)
+           ((< h 0) #f)
+           ((< (first hours) (List ref 1 hours)) (if (< h (first hours)) #t (not (< h (List ref 1 hours)))))
+           (#t (if (< h (first hours)) (not (< h (List ref 1 hours))) #f)))))
+
+; The keeper NAME's word at a shut shop with PROPS: its (shut "TEXT"),
+; else that they have shut up shop until its hour.
+(def shops-shut!
+  (fn (_ g name props)
+    (def own (data-one props (lit shut) ()))
+    (def subs (list (pair "name" name) (pair "hour" (Str8 str (first (%sh-hours g props))))))
+    (if (null? own) (state-tell! g (lit shut) "The {name} has shut up shop until {hour} o'clock." subs)
+      (state-tell! g (lit shut) (first own) subs))))
 
 ; The world's item form (CLASS NAME . PROPS) that REF, (CLASS NAME), names, or nil.
 (def %sh-form
@@ -142,4 +167,4 @@
           (list "" (Str8 append "You have " (Str8 str (player-gold p)) " gold.")))
         (List append wares (if (null? buys) () (list (pair "s" "Sell something"))))))))
 
-(provide roguelike/shops shops-kept? shops-open!)
+(provide roguelike/shops shops-kept? shops-shut? shops-shut! shops-open!)
