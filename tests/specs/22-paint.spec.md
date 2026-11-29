@@ -326,3 +326,21 @@ each frame that layer, what stands on it, the light and the text.
 ```
 ---
     (0 #t #t)
+
+## the top strip
+
+### each message begins a line, a tale's later lines carried on the one before; the terminal runs them on, one blank where a line carries on
+
+```roguelike
+(import roguelike/state state-say! state-say-on! game-paragraphs state-clear-messages!)
+(import roguelike/paint paint-top-lines)
+(import roguelike/draw draw-top)
+(def strip-g (spec-game-on (spec-set-named "delve") 4 ()))
+(state-clear-messages! strip-g)
+(state-say! strip-g "a) a pick (str 12)")
+(state-say! strip-g "A drip toad: toads breed in any wet working, and this one has")
+(state-say-on! strip-g "grown fat in the dark.")
+(write (list (game-paragraphs strip-g) (draw-top strip-g) (paint-top-lines strip-g (draw-top strip-g))))
+```
+---
+    ((("a) a pick (str 12)") ("A drip toad: toads breed in any wet working, and this one has" "grown fat in the dark.")) "a) a pick (str 12)  A drip toad: toads breed in any wet working, and this one has grown fat in the dark." ("a) a pick (str 12)" "A drip toad: toads breed in any wet working, and" "this one has grown fat in the dark."))

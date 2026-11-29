@@ -21,7 +21,7 @@
 (import gfx/canvas)
 (import x/core/doors int+ int- int* int/ int% int< int= str-make str->ptr ptr-ref ptr-set!)
 (import roguelike/data data-load data-all)
-(import roguelike/state game-ask game-blows)
+(import roguelike/state game-ask game-blows game-paragraphs game-over)
 (import roguelike/frame frame-tile-size frame-view-rows frame-view-cols frame-view! frame-level-y
   frame-scene frame-light-map frame-light-cache frame-level-cache frame-named)
 (import roguelike/draw draw-top draw-standing draw-overlay)
@@ -679,13 +679,23 @@
   (fn (_ s strip y)
     (Canvas nine! s 0 y paint-width (int* %pt-scale (List ref 1 strip)) strip 0 0 0 0)))
 
-; The messages, or the question asked, on the top strip, the ground
-; ruled off from the level below: two lines, or three over the level's
-; top when the text needs them.  STRIPS is (TWO . THREE).  The strip
+; The top strip's lines for game G, whose text is TEXT (draw-top): each
+; message, with what carries on it (game-paragraphs), begun on a line of
+; its own when they all fit the strip's three; else, and for a question
+; or a message waited on, the text run on.
+(def paint-top-lines
+  (fn (_ g text)
+    (def own (if (if (null? (game-ask g)) (null? (game-over g)) #f)
+               (List flat-map (fn (_ para) (%pt-lines (Str8 join " " para) %pt-cols)) (game-paragraphs g))
+               ()))
+    (if (if (null? own) #f (int< (List length own) 4)) own (List take 3 (%pt-lines text %pt-cols)))))
+
+; LINES, the messages or the question asked, on the top strip, the
+; ground ruled off from the level below: two lines, or three over the
+; level's top when there are three.  STRIPS is (TWO . THREE).  The strip
 ; drawn.
 (def %pt-top!
-  (fn (_ strips font text asking?)
-    (def lines (List take 3 (%pt-lines text %pt-cols)))
+  (fn (_ strips font lines asking?)
     (def strip (if (int< 2 (List length lines)) (rest strips) (first strips)))
     (def h (List ref 1 strip))
     (def colour (if asking? %pt-bright %pt-ink))
@@ -832,7 +842,7 @@
     ; A strip is drawn again only when what it shows has changed.
     ((fn (_ key)
        (unless (equal? key (Vector ref 14 p))
-         (do (Vector set! 15 (%pt-top! (Vector ref 10 p) font (first key) (rest key)) p)
+         (do (Vector set! 15 (%pt-top! (Vector ref 10 p) font (paint-top-lines g (first key)) (rest key)) p)
              (Vector set! 14 key p))))
      (pair (draw-top g) (not (null? (game-ask g)))))
     (%pt-show! s (Vector ref 15 p) 0)
@@ -850,11 +860,12 @@
 ; The whole level, small, in the level's bottom right corner: a cell
 ; %pt-chart-cell pixels square in a rim a pixel wide, each cell in the
 ; ink of what is known of it (frame-chart's codes), the creatures shown
-; red, the player blinking white.
+; red, the player blinking white.  A cell not yet seen is a thin veil,
+; so the level under the chart shows through where nothing is charted.
 (def %pt-chart-cell 2)
 (def %pt-chart-gap 6)
 (def %pt-chart-inks
-  (Vector of (list 10 9 8 200) (list 70 62 52 235) (list 112 102 86 245) (list 130 118 100 245)
+  (Vector of (list 10 9 8 80) (list 70 62 52 235) (list 112 102 86 245) (list 130 118 100 245)
              (list 196 182 156 255) (list 255 224 110 255) (list 170 196 255 255) (list 168 112 64 255)
              (list 96 200 176 255)))
 (def %pt-chart-rim (list 92 80 64 255))
@@ -1084,4 +1095,4 @@
 (provide roguelike/paint
   paint-width paint-height paint-art paint-arts paint-font paint-make paint-screen paint-turn! paint-view! paint-frame! paint-flickers?
   paint-zoom paint-zoom! paint-zoom-least paint-zoom-most paint-zoom-first paint-animating? paint-step! paint-level-y
-  paint-menu!)
+  paint-menu! paint-top-lines)
