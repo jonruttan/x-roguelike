@@ -873,14 +873,14 @@
   "................"
   "................"
   "................"
-  "...kk..kkkkk...."
-  "..kXXkkQQQQQkk.."
-  ".kQQQQQQQQQQQqk."
-  "kQLQqQQQQQQQqqk."
-  "kPQqqQQqqqqqqqkk"
-  ".kkqqkkqqqqkqkXk"
-  "...kk..kkkk.kkXk"
-  ".............kk.")
+  "................"
+  "................"
+  "....kk.kkkk....."
+  "...kXQkQQQQkk..."
+  "..kLQQQQQQQqqk.."
+  ".kPQqqQqqqqqqkk."
+  "..kkqkkkkqkkkXk."
+  "...kk...kk..kk..")
   (frames 4 (rows
   "................"
   "................"
@@ -890,14 +890,14 @@
   "................"
   "................"
   "................"
-  "...kk..kkkkk...."
-  "..kXXkkQQQQQkk.."
-  ".kQQQQQQQQQQQqkk"
-  "kQLQqQQQQQQQqqXk"
-  "kPQqqQQqqqqqqqkk"
-  ".kkkqqkkqqqkqqk."
-  "....kk..kkk.kk.."
-  "................")))
+  "................"
+  "................"
+  "....kk.kkkk....."
+  "...kXQkQQQQkk..."
+  "..kLQQQQQQQqqkk."
+  ".kPQqqQqqqqqqXk."
+  "..kkkqkkkqkkkk.."
+  "....kk...kk.....")))
 
 (tile "drip toad" (rows
   "................"
