@@ -611,10 +611,12 @@
 ; flasks, and of what the bands below still lay, that this level and
 ; each below it to the goal would have alike.  A camp burns none.
 ; Always, in a set with no lamp.
+; The level the set's goal lies on, 1 in a set with none.
+(def %bl-goal-depth (fn (_ g) (List ref 2 (data-one (game-top-set g) (lit goal) (list "" "" 1)))))
 (def %bl-light-left?
   (fn (_ g s)
     (def p (game-player g))
-    (def last (List ref 2 (data-one (game-top-set g) (lit goal) (list "" "" 1))))
+    (def last (%bl-goal-depth g))
     (def oil (List fold (fn (_ n it) (if (eq? (item-class it) (lit oil)) (+ n (item-prop1 it (lit oil) 600)) n)) 0 (game-pack g)))
     (def levels (+ 1 (if (< (game-depth g) last) (- last (game-depth g)) 0)))
     (match ((null? (game-param g (lit lamp) ())) #t) ((< (player-lamp p) 0) #t)
@@ -1830,6 +1832,11 @@
     (def p (game-player g))
     (def up? (items-goal-held? g))
     (def t (if up? tile-up tile-down))
+    ; On the goal's level without it, the stairs down lead away from the
+    ; only place it lies, and its guardian bars nothing worth having:
+    ; seed 1, the Lodestar unfound on level 12, walked to the Old Man at
+    ; the stairs down and died beside him with six mendings drunk.
+    (def stay? (if up? #f (not (< (game-depth g) (%bl-goal-depth g)))))
     (def guardian (if (Vector ref 14 s) (%bl-guardian g) ()))
     (unless (null? guardian)
       (Vector set! 0 (list (game-depth g) (creature-r guardian) (creature-c guardian)) %bl-hunted))
@@ -1854,11 +1861,11 @@
       ; for good.
       ((if (Vector ref 14 s) (%bl-to-any-wall! g s who #t) #f) ())
       ((Vector ref 14 s) (do (Vector set! 14 #f s) (%bl-unstick! g s)))
-      ((%bl-at-stairs? g t)
+      ((if stay? #f (%bl-at-stairs? g t))
         (do (%bl-key! g (if up? "<" ">"))
             (when (List any? (fn (_ m) (Str8 includes? "shaft" m)) (game-messages g))
               (Vector set! 14 #t s))))
-      ((%bl-walk! g s (lit stairs) (%bl-stairs-goal g t)) ())
+      ((if stay? #f (%bl-walk! g s (lit stairs) (%bl-stairs-goal g t))) ())
       ((%bl-to-frontier! g s) ())
       ; A sleeper kept wary of is stepped from only when beside it: from
       ; further off, a step away always gains, and seed 4, its stairs past
@@ -1868,10 +1875,11 @@
               ((not (state-adjacent? (creature-r shown) (creature-c shown) (player-r p) (player-c p))) #f)
               (#t (%bl-away! g shown)))
         ())
-      ; With the goal held, the guardian in view is stepped from, not
-      ; to: seed 8, the Lodestar in hand on level 12 and the Old Man
-      ; between it and the stairs up, walked to him and died beside him.
-      ((match ((null? shown) #f) ((not up?) #f) ((not (same? shown (%bl-guardian g))) #f) (#t (%bl-away! g shown))) ())
+      ; With the goal held, or on its level without it, the guardian in
+      ; view is stepped from, not to: seed 8, the Lodestar in hand on
+      ; level 12 and the Old Man between it and the stairs up, walked to
+      ; him and died beside him.
+      ((match ((null? shown) #f) ((not (if up? #t stay?)) #f) ((not (same? shown (%bl-guardian g))) #f) (#t (%bl-away! g shown))) ())
       ((if (null? shown) #f (if (%bl-wary? shown) #f (%bl-toward-creature! g s shown))) ())
       ((match ((null? shown) #f) ((not (creature-trait? shown (lit ranged))) #f) (#t (%bl-out-of-line! g shown))) ())
       ((%bl-clear-the-way! g s) ())
