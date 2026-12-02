@@ -86,7 +86,7 @@ from it under a roof and speak of it (see `README.md`).
 
 ## the people of the streets
 
-### in a storm one who strolls goes under a roof within a hundred turns and stays there; when it clears they come out again
+### in a storm one who strolls goes under a roof within a hundred turns and stays there; when it clears by day they come out again
 
 ```roguelike
 (def g (spec-game-on (spec-set-named "kettle") 4 ()))
@@ -97,7 +97,7 @@ from it under a roof and speak of it (see `README.md`).
 (def w39-start (w39-in?))
 (game-clock! g 10800)
 (def w39-storm (w39-walk 150))
-(game-clock! g 21600)
+(game-clock! g 86400)
 (def w39-clear (w39-walk 150))
 (write (list w39-start (game-weather g)
              (List any? (fn (_ x) x) (List take 100 w39-storm)) (List all? (fn (_ x) x) (List drop 100 w39-storm))

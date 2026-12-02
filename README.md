@@ -334,7 +334,9 @@ the cold sending the people in too, and `(chill BELOW SECONDS)` costs
 a hit point every SECONDS under BELOW.  The world's `(weather-talk
 KIND LINE ...)` gives its people a word on the weather.  `kettle` has
 clear, overcast, rain and storm in spells of three hours, four degrees
-at dawn and twenty-one in the afternoon.
+at dawn and twenty-one in the afternoon.  A set's `(home-at-night)`
+sends its people who stroll under a roof from dusk to dawn as well,
+and `town`'s go home so: its streets are empty after dark.
 
 `(lamp FULL LOW)` gives the player a lamp holding FULL seconds of oil,
 lit full at the start, or the first turn in the set when come from one
