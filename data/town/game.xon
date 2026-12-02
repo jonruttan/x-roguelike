@@ -92,6 +92,9 @@
 ; How far, in steps, one who strolls goes to shelter or to come out.
 (shelter-reach 40)
 
+; The people of the streets go home at dusk and come out at dawn.
+(home-at-night)
+
 ; The hours a shop of the town keeps unless it has its own.
 (hours 7 19)
 

@@ -41,7 +41,7 @@
   creature-carried creature-name creature-prop creature-prop1 creature-trait? creature-condition creature-tick! state-a-kind
   creature-target creature-target!
   state-say! state-tell! state-roll state-chance? state-dirs state-dist state-adjacent? state-in-sight? state-sign state-free?
-  state-ring? state-ring-bonus state-gentle? game-weather-prop game-temperature game-top-param)
+  state-ring? state-ring-bonus state-gentle? game-weather-prop game-temperature game-top-param game-night?)
 (import roguelike/combat combat-creature-attacks! combat-hurt-player!)
 
 ; --- spawning ----------------------------------------------------------------
@@ -317,13 +317,16 @@
     (when (if (creature-trait? cr (lit regen)) (= 0 (% (game-turn g) 3)) #f)
       (when (< (creature-hp cr) (%cr-hp-most cr)) (creature-hp! cr (+ (creature-hp cr) 1))))))
 
-; Whether the weather sends people under a roof: weather that says
-; (shelter), or the temperature under the world's (cold BELOW PCT).
+; Whether the weather or the hour sends people under a roof: weather
+; that says (shelter), the temperature under the world's (cold BELOW
+; PCT), or the night where the set says (home-at-night).
 (def %cr-shelter?
   (fn (_ g)
     (def t (game-temperature g))
     (def cold (game-top-param g (lit cold) ()))
-    (if (eq? (game-weather-prop g (lit shelter) #f) #f) (if (null? t) #f (if (null? cold) #f (< t (first cold)))) #t)))
+    (match ((not (eq? (game-weather-prop g (lit shelter) #f) #f)) #t)
+           ((if (null? t) #f (if (null? cold) #f (< t (first cold)))) #t)
+           (#t (if (game-night? g) (not (eq? (game-param g (lit home-at-night) #f) #f)) #f)))))
 ; The first step, (DR . DC), of CR's shortest way over floor and doors
 ; to the nearest cell GOAL? takes, no more than the set's (shelter-reach
 ; N) steps off, none unless given; or nil.  Breadth first, the way round
@@ -353,10 +356,10 @@
                 (state-dirs)))
             ring))))
      (list (list (creature-r cr) (creature-c cr) ())) 1)))
-; A stroller going in from the weather or out after it: where the
-; weather wants them, under a roof in it, they stay, and out of it they
-; stroll; else a step along the way to the nearest floor on the wanted
-; side, through a door.  Whether they stayed or stepped.
+; A stroller going in from the weather or the night, or out after: where
+; the weather and the hour want them, under a roof they stay, and out of
+; doors they stroll; else a step along the way to the nearest floor on
+; the wanted side, through a door.  Whether they stayed or stepped.
 (def %cr-shelter-walk!
   (fn (_ g cr)
     (def m (game-map g))
