@@ -123,6 +123,10 @@
 (regen 30)
 (wander 80)
 
+; By night under the sky more come down out of the hills: one chance in
+; (night-wander N) a turn that one arrives, against (wander N) by day.
+(night-wander 40)
+
 ; Classes known without being tried.
 (known potion scroll)
 

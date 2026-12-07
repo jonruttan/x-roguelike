@@ -317,7 +317,14 @@ and dusk at those hours, and the game begun at START.  From dusk to
 dawn a set that says `(light day)` is no longer seen whole under the
 sky, only `(night-view N)` cells around (3), or as far as a ring of
 light gives; night and dawn are told as they come, and `v` gives the
-hour.  `kettle` begins at three in the afternoon, dusk at eight.
+hour.  `kettle` begins at three in the afternoon, dusk at eight.  Under
+the sky a `nocturnal` creature is about only by night and a `diurnal`
+one only by day: out of its hours none arrives or is put on a new
+screen, one wandering goes to ground asleep, and one asleep wakes only
+with the player beside it.  By night `(night-wander N)` is the chance
+of an arrival in place of `(wander N)`.  In `kettle` the farm dogs,
+adders and crows keep the day, and the hill wolves and bog lights come
+out after dark, twice as many arriving.
 
 `(weather HOURS (KIND WEIGHT SHIFT . PROPS) ...)` gives the world
 weather on the same clock: a spell of HOURS each, its KIND drawn by
