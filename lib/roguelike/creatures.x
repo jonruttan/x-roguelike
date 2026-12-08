@@ -12,9 +12,16 @@
 ; adjacent and otherwise steps toward the player, a fleeing one away; a
 ; stationary one waits; an erratic one wanders half the time; one that
 ; talks does nothing at all.  Traits read here: wakeful, fast, slow,
-; regen, stationary, erratic, invisible, breath, skittish, talks, strolls.  A fast creature takes two turns in one; a slow one,
-; every other; so does one slowed by a wand.  A creature held by a
-; scroll does nothing.
+; regen, stationary, erratic, invisible, breath, skittish, talks,
+; strolls, nocturnal, diurnal.  A fast creature takes two turns in one;
+; a slow one, every other; so does one slowed by a wand.  A creature
+; held by a scroll does nothing.
+;
+; Under the sky of a world with a day, a nocturnal kind is about only by
+; night and a diurnal one only by day: none out of its hours arrives or
+; is put on a new level, one wandering out of them goes to ground
+; asleep, and one asleep out of them wakes only with the player beside
+; it.
 ;
 ; A set with (hunt sight) hunts only by sight.  Every creature starts
 ; asleep, a wakeful one wandering.  A sleeper in view wakes by a chance
@@ -41,16 +48,29 @@
   creature-carried creature-name creature-prop creature-prop1 creature-trait? creature-condition creature-tick! state-a-kind
   creature-target creature-target!
   state-say! state-tell! state-roll state-chance? state-dirs state-dist state-adjacent? state-in-sight? state-sign state-free?
-  state-ring? state-ring-bonus state-gentle? game-weather-prop game-temperature game-top-param game-night?)
+  state-ring? state-ring-bonus state-gentle? game-weather-prop game-temperature game-top-param game-night? game-sky?)
 (import roguelike/combat combat-creature-attacks! combat-hurt-player!)
 
 ; --- spawning ----------------------------------------------------------------
 
-; The set's kinds for DEPTH: those whose (depth LO HI) covers it, never
-; one that talks, which a quest places.
+; Whether a creature with TRAIT? is about at this hour: under the sky
+; of a world with a day, one nocturnal only by night and one diurnal
+; only by day; anywhere else, and any other, always.
+(def %cr-about?
+  (fn (_ g trait?)
+    (match ((not (game-sky? g)) #t)
+           ((trait? (lit nocturnal)) (game-night? g))
+           ((trait? (lit diurnal)) (not (game-night? g)))
+           (#t #t))))
+
+; The set's kinds for DEPTH: those whose (depth LO HI) covers it and
+; that are about at this hour, never one that talks, which a quest
+; places.
 (def creatures-kinds
   (fn (_ g depth)
-    (List filter (fn (_ k) (if (data-trait? k (lit talks)) #f (state-covers? (data-prop k (lit depth) (list 1 99)) depth)))
+    (List filter (fn (_ k) (match ((data-trait? k (lit talks)) #f)
+                                  ((not (state-covers? (data-prop k (lit depth) (list 1 99)) depth)) #f)
+                                  (#t (%cr-about? g (fn (_ t) (data-trait? k t))))))
       (data-all (game-set g) (lit creature)))))
 
 (def %cr-hp
@@ -154,10 +174,15 @@
 
 ; Now and then a creature arrives on the level, awake, or wandering by
 ; sight: one chance in the set's (wander N) a turn while there is room,
-; none on a gentle level.
+; or in its (night-wander N) by night under the sky; none on a gentle
+; level.
+(def %cr-wander-odds
+  (fn (_ g)
+    (def by-day (game-param1 g (lit wander) 60))
+    (if (if (game-sky? g) (game-night? g) #f) (game-param1 g (lit night-wander) by-day) by-day)))
 (def creatures-wander!
   (fn (_ g)
-    (when (match ((state-gentle? g) #f) ((not (%cr-room? g)) #f) (#t (%cr-one-in? g (game-param1 g (lit wander) 60))))
+    (when (match ((state-gentle? g) #f) ((not (%cr-room? g)) #f) (#t (%cr-one-in? g (%cr-wander-odds g))))
       (%cr-spawn-one! g (fn (_ kind) (if (%cr-sight? g) (lit wandering) (lit awake)))))))
 
 ; --- moving ------------------------------------------------------------------
@@ -213,7 +238,14 @@
            ((not (%cr-seen? g cr)) #f)
            ((state-ring? g (lit stealth)) (state-chance? (game-rng g) 10))
            (#t (state-chance? (game-rng g) 34)))))
-(def %cr-maybe-wake! (fn (_ g cr) (when (%cr-wakes? g cr) (%cr-rouse! g cr))))
+; Whether CR is about at this hour (%cr-about?).
+(def %cr-up? (fn (_ g cr) (%cr-about? g (fn (_ t) (creature-trait? cr t)))))
+; Out of its hours a sleeper wakes only with the player beside it.
+(def %cr-maybe-wake!
+  (fn (_ g cr)
+    (when (if (%cr-up? g cr) (%cr-wakes? g cr)
+            (state-adjacent? (creature-r cr) (creature-c cr) (player-r (game-player g)) (player-c (game-player g))))
+      (%cr-rouse! g cr))))
 
 ; CR a step toward where it makes for, a cell of the level picked when
 ; it has none.  Once there, or stopped, it has none again.
@@ -396,6 +428,7 @@
 (def %cr-act-one!
   (fn (_ g cr)
     (def p (game-player g))
+    (when (if (eq? (creature-state cr) (lit wandering)) (not (%cr-up? g cr)) #f) (creature-state! cr (lit asleep)))
     (%cr-mind! g cr)
     (match
       ((creature-trait? cr (lit talks)) (when (creature-trait? cr (lit strolls)) (%cr-stroll! g cr)))
