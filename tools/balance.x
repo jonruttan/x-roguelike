@@ -1924,9 +1924,15 @@
     (def potion (%bl-in-pack g (fn (_ it) (if (eq? (item-class it) (lit potion)) (Str8 includes? "mending" (item-name it)) #f))))
     ; A potion the blows beside outpace is left for a way out, when one
     ; is held: stillness or a blink, read by the flight below.
-    (def stalled
-      (if (null? potion) #f
-        (if (%bl-outpaced? g who) (not (null? (%bl-first-effect g (lit scroll) (list (lit hold) (lit teleport))))) #f)))
+    (def outpaced? (if (null? potion) #f (%bl-outpaced? g who)))
+    (def stalled (if outpaced? (not (null? (%bl-first-effect g (lit scroll) (list (lit hold) (lit teleport))))) #f))
+    ; With no way out held, a potion the blows outpace buys a turn and
+    ; no more, and the turn is better spent striking: it is drunk only
+    ; when the next blows at their hardest would end the player.  Seed
+    ; 1 on level 12 drank eight mendings in eight turns among a glister
+    ; and glow-midges, struck none, and died with the Lodestar.
+    (def spent (match ((not outpaced?) #f) (stalled #f) ((null? foe) #f)
+                      (#t (not (%bl-blow-ends? g foe (player-hp p))))))
     (def food (%bl-in-pack g (%bl-of-class (lit food))))
     (def oil (%bl-in-pack g (%bl-of-class (lit oil))))
     (def lamp (game-param g (lit lamp) ()))
@@ -1936,7 +1942,10 @@
     (def shown ((fn (_ cr) (if (null? cr) (%bl-shooter g) cr)) (%bl-shown-hostile g)))
     (unless (%bl-here? g s)
       (do (%bl-new-level! g s)
-          (when %bl-tracing (%bl-line "secret doors here: " (%bl-secrets-text g)))))
+          (when %bl-tracing (%bl-line "secret doors here: " (%bl-secrets-text g)))
+          (when %bl-tracing
+            (List for-each (fn (_ it) (when (eq? (item-class it) (lit goal)) (%bl-line "goal here: " (Str8 append (Str8 str (item-r it)) "," (Str8 str (item-c it))))))
+              (game-floor g)))))
     ; A secret door found opens ground to be looked over.
     (when (%bl-told? g "You find a secret door.")
       (do (Vector set! 0 #f s) (Vector set! 25 #t s) (Vector set! 27 (+ 1 (Vector ref 27 s)) s)
@@ -1972,10 +1981,10 @@
       ; lights the lamp again.
       ((if (player-doused? p) (if (< 0 (player-lamp p)) (if struck? #t (%bl-roused? g s foe)) #f) #f)
         (%bl-key! g "x"))
-      ((if (null? potion) #f (if stalled #f (%bl-under? p (%bl-at who (lit quaff)))))
+      ((if (null? potion) #f (if (if stalled #t spent) #f (%bl-under? p (%bl-at who (lit quaff)))))
         ((fn (_ before) (%bl-use! g "q" potion) (Vector set! 2 (+ 1 (Vector ref 2 s)) s) (Vector set! 0 (pair (game-turn g) before) %bl-drank))
           (player-hp p)))
-      ((if stalled #f (%bl-drink-now? g foe potion))
+      ((if (if stalled #t spent) #f (%bl-drink-now? g foe potion))
         ((fn (_ before) (%bl-use! g "q" potion) (Vector set! 2 (+ 1 (Vector ref 2 s)) s) (Vector set! 0 (pair (game-turn g) before) %bl-drank))
           (player-hp p)))
       ((%bl-ready! g s foe) ())
@@ -2296,14 +2305,27 @@
     ; won and its pack full, walked level 12 after items for three
     ; hundred turns and met the Old Man on the way up.  None at all with
     ; the guardian in view: stepping from him, it walked back for what
-    ; lay near him, and he cornered it.
-    (def reach (match (wounded? 0)
+    ; lay near him, and he cornered it.  None on the goal's own level,
+    ; his: seed 1 took the Lodestar at full hit points on level 12,
+    ; went east after things and foes for two hundred turns, and came
+    ; back to find the Old Man between it and the way up.
+    (def home? (if (items-goal-held? g) (not (< (game-depth g) (%bl-goal-depth g))) #f))
+    (def reach (match (wounded? 0) (home? 0)
                       ((items-goal-held? g) (if (if close? #t (not (null? (%bl-guardian g)))) 0 (%bl-at who (lit greed))))
                       ((null? shown) (if close? 0 9999)) (close? 0)
                       ((if (eq? (creature-state shown) (lit awake)) (not (%bl-worth? g who shown)) #f) 0)
                       ((not (null? (%bl-kept g s (lit item) wanted? 9999))) 9999) (#t (%bl-at who (lit greed)))))
     (def to-item (if (if (< 0 reach) (%bl-any-wanted? g s) #f)
                    (%bl-step-within g s (lit item) wanted? reach) ()))
+    ; The goal, once it is in view or on the map, is gone to before any
+    ; other thing or foe, rested: what else the level holds is what
+    ; kills on the way.  Seed 1 read three surveys on level 12, had the
+    ; Lodestar on its map five cells from the stairs, walked off for the
+    ; level's other things and died to the Old Man and a glister.
+    (def goal (if (items-goal-held? g) ()
+                (List find (fn (_ it) (if (eq? (item-class it) (lit goal)) (map-seen? (game-map g) (item-r it) (item-c it)) #f)) (game-floor g))))
+    (def to-goal (if (if (null? goal) #t wounded?) ()
+                   (%bl-step-within g s (lit goal) (fn (_ r c) (if (= r (item-r goal)) (= c (item-c goal)) #f)) 9999)))
     (def shoots? (if (null? shown) #f (creature-trait? shown (lit ranged))))
     (def step-to
       (fn (_ tag cr most) (%bl-step-within g s tag (fn (_ r c) (if (= r (creature-r cr)) (= c (creature-c cr)) #f)) most)))
@@ -2320,7 +2342,7 @@
                     ()
                     (step-to (lit foe) shown (if shoots? 9999 (%bl-at who (lit chase))))))
     (unless (null? to-shown) (Vector set! 19 shown s))
-    (def to-foe (match ((not (null? to-shown)) to-shown) (wounded? ()) (#t (%bl-to-quarry g s who step-to))))
+    (def to-foe (match ((not (null? to-shown)) to-shown) (wounded? ()) (home? ()) (#t (%bl-to-quarry g s who step-to))))
     (def errand (if (game-screens? g) (%bl-errand g) ()))
     ; With no mending held and the next counter a level down, the level
     ; is left unlooked-over: seeds 3 to 5 searched level 9 dry, met
@@ -2331,6 +2353,7 @@
                          (#t (< (%bl-seen-pct g) (%bl-at who (lit curiosity))))))
     (match
       ((not (null? here)) (%bl-pick-up! g s))
+      ((not (null? to-goal)) (%bl-key! g (%bl-key-for (first to-goal) (rest to-goal))))
       ((not (null? to-item)) (%bl-key! g (%bl-key-for (first to-item) (rest to-item))))
       ((%bl-await? g s shown)
         (do (when %bl-tracing
@@ -2379,6 +2402,7 @@
         (def cr (state-creature-at g r c))
         (match ((if (= r (player-r p)) (= c (player-c p)) #f) "@")
                ((not (null? cr)) (creature-glyph cr))
+               ((List any? (fn (_ it) (if (eq? (item-class it) (lit goal)) (if (= (item-r it) r) (= (item-c it) c) #f) #f)) (game-floor g)) "*")
                ((not (null? (traps-found-at g r c))) "^")
                ((= (map-tile m r c) tile-down) ">")
                ((= (map-tile m r c) tile-secret) "S")
