@@ -7,7 +7,7 @@
 ; tower.
 (dialect he)
 
-(requires-release "v0.68.0")
+(requires-release "v0.69.0")
 
 ; The window paints its tiles with the graphics library.
 (requires-bundle "gfx" "v0.2.0" "jonruttan/x-lib-gfx")
