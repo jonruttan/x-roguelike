@@ -659,6 +659,37 @@
          (+ (if (< at rise) (+ low (int/ (* (- high low) at) rise)) (- high (int/ (* (- high low) (- at rise)) (- 24 rise))))
             (if (null? k) 0 (List ref 2 k))))
        (first spec) (List ref 1 spec) (first day) (game-hour g) (%st-weather-kind g)))))
+
+; --- the moon ----------------------------------------------------------------
+
+; The world's moon, (moon DAYS START (NAME . PROPS) ...) of the set the
+; game began on: a month of DAYS days, the game begun on its day START,
+; the phases sharing the days in turn.  The moon's day turns halfway
+; from dawn to dusk, so a night has the one phase.  The phase in force,
+; or nil in a world with no moon or no day.
+(def %st-moon-phase
+  (fn (_ g)
+    (def spec (game-top-param g (lit moon) ()))
+    (def day (game-top-param g (lit day) ()))
+    (if (if (null? spec) #t (null? day)) ()
+      ((fn (_ days phases)
+         (def turn (* 1800 (+ (List ref 0 day) (List ref 1 day))))
+         (def d (% (int/ (+ (* 86400 (+ days (List ref 1 spec))) (- (%st-seconds-of-day g) turn)) 86400) days))
+         (List ref (int/ (* d (List length phases)) days) phases))
+       (first spec) (List drop 2 spec)))))
+; The moon's phase, its NAME, when it is seen: by night, under weather
+; without (moonless); else nil.
+(def %st-moon-seen
+  (fn (_ g)
+    (match ((not (game-night? g)) ())
+           ((not (eq? (game-weather-prop g (lit moonless) #f) #f)) ())
+           (#t (%st-moon-phase g)))))
+(def game-moon (fn (_ g) ((fn (_ m) (if (null? m) () (first m))) (%st-moon-seen g))))
+; The first value of the property KEY of the moon seen, or DEFAULT: a
+; phase's properties stand in for the set's by night while it is seen.
+(def game-moon-param1
+  (fn (_ g key default)
+    ((fn (_ m) (if (null? m) default (data-prop1 (pair () m) key default))) (%st-moon-seen g))))
 ; Whether R C is in the player's sight, which is what a creature goes
 ; by: in view, and by daylight, when everything is, within the set's
 ; (view N) by a clear line.
@@ -758,7 +789,7 @@
   item-make item-form item-class item-name item-prop item-prop1 item-count item-count! item-charges
   item-charges! item-enchant item-enchant! item-letter item-letter! item-r item-c item-at! item-class? item-class-in?
   state-say! state-say-on! game-paragraphs state-clear-messages! game-blows game-said state-blow! state-clear-log! state-fill state-text state-tell!
-  state-roll state-chance? state-dir state-dirs state-dist state-adjacent? state-in-sight? game-daylight? game-sky? game-night? game-hour game-weather game-weather-prop game-temperature state-covers? state-sign
+  state-roll state-chance? state-dir state-dirs state-dist state-adjacent? state-in-sight? game-daylight? game-sky? game-night? game-hour game-weather game-weather-prop game-temperature game-moon game-moon-param1 state-covers? state-sign
   state-creature-at state-creature-named state-items-at state-player-at? state-free?
   state-remove-creature! state-remove-floor! state-remove-pack!
   state-ring-bonus state-ring? state-gentle? state-defence state-strength state-shortfall)
