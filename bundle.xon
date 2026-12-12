@@ -10,7 +10,7 @@
 (requires-release "v0.69.0")
 
 ; The window paints its tiles with the graphics library.
-(requires-bundle "gfx" "v0.2.0" "jonruttan/x-lib-gfx")
+(requires-bundle "gfx" "v0.3.0" "jonruttan/x-lib-gfx")
 
 ; What it ships beside lib/: the dungeon's data and the tiles' art.
 (payload "data" "art")
