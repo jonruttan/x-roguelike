@@ -52,7 +52,7 @@
   game-messages game-messages! game-log game-band game-band-from band-to band-prop1 game-forms
   player-r player-c player-at! player-hp player-hp! player-hpmax player-level player-food player-food! player-lamp player-lamp!
   player-doused? player-doused! player-condition player-tick! player-armour player-rings player-gold
-  game-daylight? game-sky? game-night? game-hour game-weather game-weather-prop game-temperature state-in-sight? state-say! state-say-on! state-tell! state-text state-clear-messages! state-clear-log! state-roll state-chance? state-dir state-dirs
+  game-daylight? game-sky? game-night? game-hour game-weather game-weather-prop game-temperature game-moon game-moon-param1 state-in-sight? state-say! state-say-on! state-tell! state-text state-clear-messages! state-clear-log! state-roll state-chance? state-dir state-dirs
   state-creature-at state-creature-named state-items-at state-free? state-ring? state-ring-bonus item-class? item-class-in? item-class
   item-name item-letter creature-name creature-r creature-c creature-trait? creature-prop creature-kind state-a-kind
   creature-state creature-hp creature-whole creature-conditions player-conditions state-dist state-adjacent?)
@@ -82,7 +82,8 @@
 ; (bonus light N); nothing, blind.  Under the sky of a set
 ; that says (light day) the whole level is in view, and a step under a
 ; roof is back to sight; at night under it, the set's (night-view N),
-; or as far as the rings give if farther; and under weather with a
+; or the moon's seen (see game-moon-param1), or as far as the rings
+; give if farther; and under weather with a
 ; (view N), N at the most.  What a creature goes by, and what is told
 ; or stops a walk, is still what is in sight (state-in-sight?).
 (def %gm-light!
@@ -92,7 +93,7 @@
     (def view ((fn (_ v) (if (null? sky) v (if (< (first sky) v) (first sky) v)))
                (match ((%gm-dark? g) (if (< 1 (game-glow g)) (game-glow g) 1))
                       ((if (game-night? g) (game-sky? g) #f)
-                        ((fn (_ n r) (if (< n r) r n)) (game-param1 g (lit night-view) 3) (state-ring-bonus g (lit light))))
+                        ((fn (_ n r) (if (< n r) r n)) (game-moon-param1 g (lit night-view) (game-param1 g (lit night-view) 3)) (state-ring-bonus g (lit light))))
                       (#t (game-param1 g (lit view) 0)))))
     (match ((< 0 (player-condition p (lit blind))) (map-light! (game-map g) -9 -9))
            ((game-daylight? g) (map-light-all! (game-map g) (player-r p) (player-c p)))
@@ -885,17 +886,20 @@
       (Str8 str (state-dist (creature-r cr) (creature-c cr) (player-r p) (player-c p))) " "
       (chain-compass (- (creature-c cr) (player-c p)) (- (creature-r cr) (player-r p)))
       (if (null? said) "" (Str8 append ": " (Str8 join ", " said))))))
-; The time of day in a world with one, and the weather and the
-; temperature in a world with them, as lines, or none.
+; The time of day in a world with one, with the moon when it is seen,
+; and the weather and the temperature in a world with them, as lines,
+; or none.
 (def %gm-day-lines
   (fn (_ g)
     (def h (game-hour g))
     (def said (game-weather-prop g (lit said) ()))
     (def t (game-temperature g))
+    (def moon (game-moon g))
     (List append
       (if (< h 0) ()
         (list (Str8 append "It is " (%gm-two h) ":" (%gm-two (% (int/ (game-clock g) 60) 60))
-                           (if (game-night? g) ", night." ", day."))))
+                           (if (game-night? g) ", night" ", day")
+                           (if (null? moon) "" (Str8 append ", " moon)) ".")))
       ((fn (_ parts) (if (null? parts) () (list (Str8 append (Str8 join ", " parts) "."))))
        (List append (if (null? said) () (list (first said))) (if (null? t) () (list (Str8 append (Str8 str t) " degrees"))))))))
 (def %gm-view-lines

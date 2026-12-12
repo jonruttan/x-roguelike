@@ -48,7 +48,7 @@
   creature-carried creature-name creature-prop creature-prop1 creature-trait? creature-condition creature-tick! state-a-kind
   creature-target creature-target!
   state-say! state-tell! state-roll state-chance? state-dirs state-dist state-adjacent? state-in-sight? state-sign state-free?
-  state-ring? state-ring-bonus state-gentle? game-weather-prop game-temperature game-top-param game-night? game-sky?)
+  state-ring? state-ring-bonus state-gentle? game-weather-prop game-temperature game-top-param game-night? game-sky? game-moon-param1)
 (import roguelike/combat combat-creature-attacks! combat-hurt-player!)
 
 ; --- spawning ----------------------------------------------------------------
@@ -174,12 +174,14 @@
 
 ; Now and then a creature arrives on the level, awake, or wandering by
 ; sight: one chance in the set's (wander N) a turn while there is room,
-; or in its (night-wander N) by night under the sky; none on a gentle
-; level.
+; or in its (night-wander N) by night under the sky, or the moon's
+; seen; none on a gentle level.
 (def %cr-wander-odds
   (fn (_ g)
     (def by-day (game-param1 g (lit wander) 60))
-    (if (if (game-sky? g) (game-night? g) #f) (game-param1 g (lit night-wander) by-day) by-day)))
+    (if (if (game-sky? g) (game-night? g) #f)
+      (game-moon-param1 g (lit night-wander) (game-param1 g (lit night-wander) by-day))
+      by-day)))
 (def creatures-wander!
   (fn (_ g)
     (when (match ((state-gentle? g) #f) ((not (%cr-room? g)) #f) (#t (%cr-one-in? g (%cr-wander-odds g))))
