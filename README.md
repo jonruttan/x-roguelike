@@ -345,6 +345,18 @@ at dawn and twenty-one in the afternoon.  A set's `(home-at-night)`
 sends its people who stroll under a roof from dusk to dawn as well,
 and `town`'s go home so: its streets are empty after dark.
 
+`(moon DAYS START (NAME . PROPS) ...)` gives the world a moon on the
+same clock: a month of DAYS days, the game begun on its day START, the
+phases sharing the days in turn, and the moon's day turning halfway
+from dawn to dusk, so a night has the one phase.  By night under
+weather without `(moonless)` it is seen: `v` names it ("It is 21:00,
+night, a full moon."), and a phase's `(night-view N)` and
+`(night-wander N)` stand in for the set's.  `kettle` has a month of
+thirty days begun at the new moon; from the first quarter more is seen
+by night, up to six cells by a full moon, and by a gibbous or full
+moon fewer come down from the hills.  Its overcast, rain and storm
+hide the moon.
+
 `(lamp FULL LOW)` gives the player a lamp holding FULL seconds of oil,
 lit full at the start, or the first turn in the set when come from one
 without.  It burns on the clock, says when LOW seconds are left and
