@@ -89,12 +89,14 @@
 ; hour's temperature.  Under the sky, (view N) is sight at the most,
 ; (heard "NAME") what is heard over the place, (said "TEXT") its name
 ; in v, and (told "TEXT") said as it comes on.  (shelter) sends the
-; people of the streets under a roof, and (moonless) hides the moon.
+; people of the streets under a roof and the fairweather creatures to
+; ground, (moonless) hides the moon, and (muffle N) is N on the player's
+; stealth: the wet hides a footfall.
 (weather 3
   (clear 35 3 (said "Clear") (told "The sky clears."))
   (cloud 35 0 (moonless) (said "Overcast") (told "Cloud comes over."))
-  (rain 20 -3 (view 5) (moonless) (shelter) (heard "rain") (said "Rain") (told "It starts to rain."))
-  (storm 10 -5 (view 3) (moonless) (shelter) (heard "storm") (said "A storm") (told "A storm breaks over the valley.")))
+  (rain 20 -3 (view 5) (muffle 2) (moonless) (shelter) (heard "rain") (said "Rain") (told "It starts to rain."))
+  (storm 10 -5 (view 3) (muffle 4) (moonless) (shelter) (heard "storm") (said "A storm") (told "A storm breaks over the valley.")))
 
 ; The temperature, degrees: (temperature LOW HIGH PEAK) LOW at dawn and
 ; HIGH at the hour PEAK.  Under the sky, (cold BELOW PCT) burns food
