@@ -345,6 +345,15 @@ at dawn and twenty-one in the afternoon.  A set's `(home-at-night)`
 sends its people who stroll under a roof from dusk to dawn as well,
 and `town`'s go home so: its streets are empty after dark.
 
+Weather that says `(shelter)` sends the `fairweather` creatures to
+ground under the sky as well: none arrives or is put on a new screen,
+one wandering goes to ground asleep, and one asleep wakes only with
+the player beside it.  A weather's `(muffle N)` is N on the player's
+stealth under the sky, as a ring of stealth gives it: a creature
+wandering notices later, and a sleeper in view wakes one time in ten.
+In `kettle` the adders, crows and hornets lie low in rain and storm,
+and rain muffles by two, a storm by four.
+
 `(moon DAYS START (NAME . PROPS) ...)` gives the world a moon on the
 same clock: a month of DAYS days, the game begun on its day START, the
 phases sharing the days in turn, and the moon's day turning halfway

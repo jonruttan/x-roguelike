@@ -13,15 +13,16 @@
 ; stationary one waits; an erratic one wanders half the time; one that
 ; talks does nothing at all.  Traits read here: wakeful, fast, slow,
 ; regen, stationary, erratic, invisible, breath, skittish, talks,
-; strolls, nocturnal, diurnal.  A fast creature takes two turns in one;
-; a slow one, every other; so does one slowed by a wand.  A creature
-; held by a scroll does nothing.
+; strolls, nocturnal, diurnal, fairweather.  A fast creature takes two
+; turns in one; a slow one, every other; so does one slowed by a wand.
+; A creature held by a scroll does nothing.
 ;
 ; Under the sky of a world with a day, a nocturnal kind is about only by
 ; night and a diurnal one only by day: none out of its hours arrives or
 ; is put on a new level, one wandering out of them goes to ground
 ; asleep, and one asleep out of them wakes only with the player beside
-; it.
+; it.  A fairweather kind keeps so from weather that says (shelter).
+; Under the sky a weather's (muffle N) is N on the player's stealth.
 ;
 ; A set with (hunt sight) hunts only by sight.  Every creature starts
 ; asleep, a wakeful one wandering.  A sleeper in view wakes by a chance
@@ -53,12 +54,14 @@
 
 ; --- spawning ----------------------------------------------------------------
 
-; Whether a creature with TRAIT? is about at this hour: under the sky
-; of a world with a day, one nocturnal only by night and one diurnal
-; only by day; anywhere else, and any other, always.
+; Whether a creature with TRAIT? is about at this hour and in this
+; weather: under the sky of a world with a day, one nocturnal only by
+; night and one diurnal only by day, and one fairweather not under
+; weather that says (shelter); anywhere else, and any other, always.
 (def %cr-about?
   (fn (_ g trait?)
     (match ((not (game-sky? g)) #t)
+           ((if (trait? (lit fairweather)) (not (eq? (game-weather-prop g (lit shelter) #f) #f)) #f) #f)
            ((trait? (lit nocturnal)) (game-night? g))
            ((trait? (lit diurnal)) (not (game-night? g)))
            (#t #t))))
@@ -83,7 +86,10 @@
 (def %cr-sight? (fn (_ g) (eq? (game-param1 g (lit hunt) (lit anywhere)) (lit sight))))
 ; One chance in N, N at least one.
 (def %cr-one-in? (fn (_ g n) (= 0 ((game-rng g) int (if (< n 1) 1 n)))))
-(def %cr-stealth (fn (_ g) (state-ring-bonus g (lit stealth))))
+; The player's stealth: what the rings worn give, and under the sky the
+; weather's (muffle N).
+(def %cr-muffle (fn (_ g) (if (game-sky? g) (first (game-weather-prop g (lit muffle) (list 0))) 0)))
+(def %cr-stealth (fn (_ g) (+ (state-ring-bonus g (lit stealth)) (%cr-muffle g))))
 ; How far CR stands from the player.
 (def %cr-dist
   (fn (_ g cr) (def p (game-player g)) (state-dist (creature-r cr) (creature-c cr) (player-r p) (player-c p))))
@@ -230,7 +236,8 @@
 (def %cr-rouse! (fn (_ g cr) (creature-state! cr (lit awake)) (creature-target! cr (%cr-player-at g))))
 
 ; A sleeping CR wakes when the player is next to it; when in view, by
-; a chance of one in three, one in ten with a ring of stealth.  By
+; a chance of one in three, one in ten with a ring of stealth or under
+; weather that muffles.  By
 ; sight, only in view, by one in its distance plus the stealth.
 (def %cr-wakes?
   (fn (_ g cr)
@@ -238,11 +245,11 @@
     (match ((%cr-sight? g) (if (%cr-seen? g cr) (%cr-one-in? g (+ (%cr-dist g cr) (%cr-stealth g))) #f))
            (near? #t)
            ((not (%cr-seen? g cr)) #f)
-           ((state-ring? g (lit stealth)) (state-chance? (game-rng g) 10))
+           ((if (state-ring? g (lit stealth)) #t (< 0 (%cr-muffle g))) (state-chance? (game-rng g) 10))
            (#t (state-chance? (game-rng g) 34)))))
-; Whether CR is about at this hour (%cr-about?).
+; Whether CR is about at this hour and in this weather (%cr-about?).
 (def %cr-up? (fn (_ g cr) (%cr-about? g (fn (_ t) (creature-trait? cr t)))))
-; Out of its hours a sleeper wakes only with the player beside it.
+; Out of them a sleeper wakes only with the player beside it.
 (def %cr-maybe-wake!
   (fn (_ g cr)
     (when (if (%cr-up? g cr) (%cr-wakes? g cr)
