@@ -263,11 +263,14 @@
 ; Running with the goal, a hostile in view awake is gone round as well:
 ; a walk past one is a blow taken for nothing.  Not before the goal is
 ; found, when going round them shut seed 1 out of the unseen and its
-; last walk led into the Old Man.
+; last walk led into the Old Man.  The guardian alone is gone round
+; then, awake: seed 9, at 17 of 58 on level 12, walked for the stairs
+; up past the Old Man's door and died beside him.
 (def %bl-dodged?
   (fn (_ g cr)
-    (match ((not (items-goal-held? g)) #f) ((not (%bl-running? g)) #f) ((not (%bl-hostile? cr)) #f)
+    (match ((not (%bl-running? g)) #f) ((not (%bl-hostile? cr)) #f)
            ((not (eq? (creature-state cr) (lit awake))) #f)
+           ((not (items-goal-held? g)) (if (same? cr (%bl-guardian g)) (creatures-shown? g cr) #f))
            (#t (creatures-shown? g cr)))))
 (def %bl-shunned?
   (fn (_ g r c)
@@ -1798,21 +1801,35 @@
 ; stairs into the fireman.  Not while held off the stairs, as a step then goes
 ; nowhere: seed 7, held fast by the undertow, stepped for the stairs 13
 ; turns and struck it none.  #f with no such way.
+;
+; On the goal's level without the goal, the way out is up: the stairs
+; down are its guardian's, and each level is made again when it is
+; come to, so the level above is a fresh one to rest on and this one,
+; come back to, a fresh one with the goal laid again.  Seed 1, at 42
+; of 69 on level 12, fought a glister beside the Old Man, drank twelve
+; mendings there and died; seed 9 stood at 6 of 58 under a glister's
+; shots until one ended it.  Up, the stairs are gone to from anywhere
+; on the level when each step away is free (%bl-free?): they are where
+; the level was come down to, and seed 9's lay forty steps off.  Not
+; boldly: the guardian is gone round on the way (%bl-dodged?).
 (def %bl-down-and-out!
   (fn (_ g s most)
-    (match ((items-goal-held? g) #f) ((Vector ref 14 s) #f)
-           ((not (null? (%bl-guardian g))) #f)
-           ((if (%bl-held? g) (not (%bl-at-stairs? g tile-down)) #f) #f)
-           ((%bl-at-stairs? g tile-down)
-             (do (%bl-key! g ">")
+    (def up? (not (< (game-depth g) (%bl-goal-depth g))))
+    (def t (if up? tile-up tile-down))
+    (match ((items-goal-held? g) #f)
+           ((if up? #f (Vector ref 14 s)) #f)
+           ((if up? #f (not (null? (%bl-guardian g)))) #f)
+           ((if (%bl-held? g) (not (%bl-at-stairs? g t)) #f) #f)
+           ((%bl-at-stairs? g t)
+             (do (%bl-key! g (if up? "<" ">"))
                  (when (List any? (fn (_ m) (Str8 includes? "shaft" m)) (game-messages g)) (Vector set! 14 #t s))
                  #t))
            ; The way out goes boldly, beside what is gone round on other
            ; walks: seed 4, an undertow at its heels, backed off from
            ; stairs three steps away, as they lay beside a sleeper.
            (#t (do (def was (Vector ref 0 %bl-bold))
-                   (Vector set! 0 (if (< was 1) 1 was) %bl-bold)
-                   (def d (%bl-step-within g s (lit stairs) (%bl-stairs-goal g tile-down) most))
+                   (Vector set! 0 (if (if up? #f (< was 1)) 1 was) %bl-bold)
+                   (def d (%bl-step-within g s (lit stairs) (%bl-stairs-goal g t) (if (if up? (List all? (fn (_ cr) (if (%bl-hostile? cr) (if (state-adjacent? (creature-r cr) (creature-c cr) (player-r (game-player g)) (player-c (game-player g))) (%bl-free? g cr) #t) #t)) (%bl-seen g)) #f) 9999 most)))
                    (Vector set! 0 was %bl-bold)
                    (if (null? d) #f (do (%bl-key! g (%bl-key-for (first d) (rest d))) #t)))))))
 
@@ -1848,6 +1865,11 @@
                (Vector ref 0 %bl-hunted)))
     (match
       ((match ((%bl-in-sight? g shown) #f) ((%bl-shot-lately? g) #f) ((%bl-told? g "You start up") #f) ((%bl-unseen-lately? g s) #f) (#t (%bl-under? p (%bl-mark g s who (lit ready))))) (%bl-rest! g))
+      ; On the goal's level without it, short of READY with no rest to
+      ; be had here, up to a fresh level to rest on (%bl-down-and-out!):
+      ; seed 9, at 33 of 58 on level 12, held eighty turns in view of
+      ; the Old Man's cave bats while he called more and a glister shot.
+      ((if stay? (if (%bl-under? p (%bl-mark g s who (lit ready))) (%bl-down-and-out! g s 12) #f) #f) ())
       ((not (null? guardian)) (%bl-hunt! g s guardian))
       ((match ((null? shown) #f) ((creature-trait? shown (lit ranged)) #f) ((%bl-shot-lately? g) #f)
               ((not (null? (%bl-beside g %bl-hostile?))) #f)
