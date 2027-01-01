@@ -29,9 +29,9 @@
 (import x/repl/term)
 (import x/tui/screen)
 (import x/sys/opts)
-(import x/sys/sdl)
-(import x/sys/web)
-(import x/sys/linux)
+(import window/sdl)
+(import window/web)
+(import window/linux)
 (import roguelike/data data-load data-get data-choices data-chosen data-choice-text data-choose)
 (import roguelike/state game-set
   game-over game-epitaph game-depth game-deepest game-messages game-ask game-player player-gold game-exploring? game-exploring!)

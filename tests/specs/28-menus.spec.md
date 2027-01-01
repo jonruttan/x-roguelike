@@ -102,7 +102,7 @@ options kept between games, and the menu drawn over the dimmed level.
 
 ```roguelike
 (import roguelike/window window-key)
-(import x/sys/sdl Sdl)
+(import window/sdl Sdl)
 (write (list (window-key (Sdl key 'left) 1) (window-key (Sdl key 'down) 2)
              (window-key (Sdl key 'left) 0) (window-key 104 1)))
 ```

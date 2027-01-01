@@ -5,7 +5,7 @@ it plays is synthesised as it runs from a set's data: there are no
 recordings and no sound files. The music is played by a tracker, the
 effects are rendered from descriptions of their voices, and both are
 mixed by x-lang's `x/audio/mixer` and played on SDL's audio streams
-(`x/sys/sdl`). A world with no `(sound ...)` forms is silent, and so is a
+(`window/sdl`). A world with no `(sound ...)` forms is silent, and so is a
 host with no audio device or no JIT to compile the mixer's loops; the
 game plays the same either way.
 

@@ -25,7 +25,7 @@ made with, and both answer the same messages.
 ### the sound is made through Web and keeps music queued ahead of the speaker
 
 ```roguelike
-(import x/sys/web)
+(import window/web)
 (import roguelike/sound sound-make sound-close)
 (Web listen! "127.0.0.1" 0)
 (def spec-win (Web open "spec" 8 8 1))
@@ -41,7 +41,7 @@ made with, and both answer the same messages.
 ### the place's room and the music's limit go over the mix, and a condition's pitch, pace and effect come and go with it
 
 ```roguelike
-(import x/sys/web)
+(import window/web)
 (import x/audio/mixer)
 (import roguelike/sound sound-make sound-turn! sound-close)
 (import roguelike/state player-condition! player-conditions!)
@@ -74,7 +74,7 @@ made with, and both answer the same messages.
 ### wounds thin the music but not the heart, and hunger growls the more the emptier
 
 ```roguelike
-(import x/sys/web)
+(import window/web)
 (import x/audio/mixer)
 (import roguelike/sound sound-make sound-turn! sound-close)
 (import roguelike/state player-hp! player-hpmax! player-food!)
@@ -103,7 +103,7 @@ made with, and both answer the same messages.
 ### confusion sways the music's pace either way of the mix's, as the music is pumped
 
 ```roguelike
-(import x/sys/web)
+(import window/web)
 (import x/audio/tracker)
 (import roguelike/sound sound-make sound-turn! sound-pump! sound-close)
 (import roguelike/state player-condition! player-conditions!)
